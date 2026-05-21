@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Servidor WEB 2</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0a1a12;
+            color: #fff;
+            font-family: 'Segoe UI', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        /* Fundo estrelas */
+        .stars {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+        }
+        .star {
+            position: absolute;
+            border-radius: 50%;
+            background: #fff;
+            animation: twinkle var(--d) ease-in-out infinite alternate;
+            opacity: 0;
+        }
+        @keyframes twinkle {
+            to { opacity: 0.8; }
+        }
+
+        /* Container principal */
+        .container {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+        }
+
+        /* Badge do servidor */
+        .server-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: linear-gradient(135deg, #1a3a22, #0d2015);
+            border: 1px solid #1e8a4a;
+            border-radius: 50px;
+            padding: 8px 20px;
+            font-size: 0.75rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: #4dffa0;
+            margin-bottom: 40px;
+            animation: fadeDown 0.8s ease both;
+        }
+        .badge-dot {
+            width: 8px;
+            height: 8px;
+            background: #00e676;
+            border-radius: 50%;
+            animation: pulse-dot 1.5s ease infinite;
+        }
+        @keyframes pulse-dot {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(0, 230, 118, 0.5); }
+            50% { box-shadow: 0 0 0 6px rgba(0, 230, 118, 0); }
+        }
+
+        /* Título */
+        h1 {
+            font-size: clamp(2rem, 6vw, 4rem);
+            font-weight: 800;
+            background: linear-gradient(135deg, #4dffa0, #38bdf8, #4dffa0);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shimmer 3s linear infinite, fadeDown 0.8s 0.2s ease both;
+        }
+        @keyframes shimmer {
+            to { background-position: 200% center; }
+        }
+
+        .subtitle {
+            font-size: 1rem;
+            color: #4a7a60;
+            margin-top: 12px;
+            letter-spacing: 1px;
+            animation: fadeDown 0.8s 0.4s ease both;
+        }
+
+        /* Diagrama de load balancer */
+        .diagram {
+            margin: 50px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0;
+            animation: fadeUp 1s 0.6s ease both;
+        }
+
+        .node {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .node-box {
+            width: 90px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            position: relative;
+        }
+
+        .node-label {
+            font-size: 0.65rem;
+            color: #3a6050;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        /* Cliente */
+        .client .node-box {
+            background: linear-gradient(135deg, #1a2a1e, #0f1a14);
+            border: 1px solid #2a5a3a;
+            color: #7ce8a8;
+        }
+
+        /* Nginx */
+        .nginx .node-box {
+            background: linear-gradient(135deg, #1a3a1a, #0f2010);
+            border: 2px solid #00c853;
+            color: #00e676;
+            box-shadow: 0 0 20px rgba(0, 200, 83, 0.2);
+            width: 100px;
+            height: 70px;
+            font-size: 0.8rem;
+        }
+
+        /* Servidores */
+        .web1 .node-box {
+            background: linear-gradient(135deg, #1a2a3a, #0f1a28);
+            border: 1px solid #2a4a6a;
+            color: #5a8aaa;
+        }
+        .web2 .node-box {
+            background: linear-gradient(135deg, #1a3a28, #0f2518);
+            border: 2px solid #00e676;
+            color: #4dffa0;
+            box-shadow: 0 0 20px rgba(0, 230, 118, 0.3);
+            animation: glow-green 2s ease-in-out infinite;
+        }
+
+        @keyframes glow-green {
+            0%, 100% { box-shadow: 0 0 20px rgba(0, 230, 118, 0.3); }
+            50% { box-shadow: 0 0 40px rgba(0, 230, 118, 0.65); }
+        }
+
+        /* Setas / linhas */
+        .arrow {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            padding: 0 6px;
+        }
+
+        .line {
+            width: 60px;
+            height: 2px;
+            background: linear-gradient(90deg, #1e8a4a, #2ad870);
+            position: relative;
+            overflow: hidden;
+        }
+        .line::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 60%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, #4dffa0, transparent);
+            animation: flow 1.5s linear infinite;
+        }
+        @keyframes flow {
+            to { left: 140%; }
+        }
+
+        /* Setas split */
+        .split-arrows {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            padding: 0 6px;
+        }
+
+        .split-line {
+            display: flex;
+            align-items: center;
+            gap: 2px;
+        }
+
+        .h-line {
+            width: 40px;
+            height: 2px;
+            background: linear-gradient(90deg, #1e8a4a, #2ad870);
+            position: relative;
+            overflow: hidden;
+        }
+        .h-line::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 60%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, #4dffa0, transparent);
+            animation: flow var(--delay, 1.5s) linear infinite;
+        }
+
+        .servers-col {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .arrowhead {
+            width: 0;
+            height: 0;
+            border-top: 5px solid transparent;
+            border-bottom: 5px solid transparent;
+            border-left: 8px solid #2ad870;
+        }
+
+        /* Stats */
+        .stats {
+            display: flex;
+            gap: 24px;
+            justify-content: center;
+            margin-top: 10px;
+            animation: fadeUp 1s 0.9s ease both;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #0d1f12, #091510);
+            border: 1px solid #1e4a2a;
+            border-radius: 12px;
+            padding: 16px 28px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: #4dffa0;
+        }
+
+        .stat-value.blue  { color: #38bdf8; }
+        .stat-value.lime  { color: #00e676; }
+
+        .stat-label {
+            font-size: 0.65rem;
+            color: #3a6050;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-top: 4px;
+        }
+
+        /* Partículas flutuantes */
+        .particles {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+        }
+        .particle {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            border-radius: 50%;
+            background: #4dffa0;
+            animation: float-particle var(--d) linear infinite;
+            opacity: 0;
+        }
+        @keyframes float-particle {
+            0%   { transform: translateY(100vh) translateX(var(--x)); opacity: 0; }
+            10%  { opacity: 0.6; }
+            90%  { opacity: 0.6; }
+            100% { transform: translateY(-10vh) translateX(calc(var(--x) + var(--drift))); opacity: 0; }
+        }
+
+        /* Animações de entrada */
+        @keyframes fadeDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="stars" id="stars"></div>
+    <div class="particles" id="particles"></div>
+
+    <div class="container">
+        <div class="server-badge">
+            <div class="badge-dot"></div>
+            Online &mdash; Ativo
+        </div>
+
+        <h1>WEB SERVER 2</h1>
+        <p class="subtitle">Respondendo via Nginx Load Balancer</p>
+
+        <!-- Diagrama animado -->
+        <div class="diagram">
+
+            <!-- Cliente -->
+            <div class="node client">
+                <div class="node-box">&#x1F5A5; Cliente</div>
+                <span class="node-label">Requisição</span>
+            </div>
+
+            <!-- Linha cliente → nginx -->
+            <div class="arrow">
+                <div class="line"></div>
+            </div>
+            <div style="margin-bottom:18px; align-self:center;">&#9658;</div>
+
+            <!-- Nginx -->
+            <div class="node nginx">
+                <div class="node-box">NGINX</div>
+                <span class="node-label">Load Balancer</span>
+            </div>
+
+            <!-- Split para dois servidores -->
+            <div class="split-arrows">
+                <div class="split-line">
+                    <div class="h-line" style="--delay:1.2s"></div>
+                    <div class="arrowhead"></div>
+                </div>
+                <div class="split-line">
+                    <div class="h-line" style="--delay:1.8s"></div>
+                    <div class="arrowhead"></div>
+                </div>
+            </div>
+
+            <!-- Servidores -->
+            <div class="servers-col">
+                <div class="node web1">
+                    <div class="node-box">&#9711; WEB 1</div>
+                    <span class="node-label">Em espera</span>
+                </div>
+                <div class="node web2">
+                    <div class="node-box">&#9679; WEB 2</div>
+                    <span class="node-label" style="color:#4dffa0;">&#x2190; Você está aqui</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-value lime" id="uptime">100%</div>
+                <div class="stat-label">Uptime</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="req-count">1</div>
+                <div class="stat-label">Requisições</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value blue">Round<br><span style="font-size:1rem">Robin</span></div>
+                <div class="stat-label">Algoritmo</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Gerar estrelas
+        const starsEl = document.getElementById('stars');
+        for (let i = 0; i < 120; i++) {
+            const s = document.createElement('div');
+            s.className = 'star';
+            const size = Math.random() * 2.5 + 0.5;
+            s.style.cssText = `
+                width:${size}px; height:${size}px;
+                top:${Math.random()*100}%;
+                left:${Math.random()*100}%;
+                --d:${(Math.random()*3+2).toFixed(1)}s;
+                animation-delay:${(Math.random()*4).toFixed(1)}s;
+            `;
+            starsEl.appendChild(s);
+        }
+
+        // Gerar partículas flutuantes
+        const partEl = document.getElementById('particles');
+        for (let i = 0; i < 18; i++) {
+            const p = document.createElement('div');
+            p.className = 'particle';
+            p.style.cssText = `
+                left:${Math.random()*100}%;
+                --x:${(Math.random()*60-30).toFixed(0)}px;
+                --drift:${(Math.random()*80-40).toFixed(0)}px;
+                --d:${(Math.random()*6+5).toFixed(1)}s;
+                animation-delay:${(Math.random()*8).toFixed(1)}s;
+            `;
+            partEl.appendChild(p);
+        }
+
+        // Contador de requisições
+        let count = 1;
+        const counter = document.getElementById('req-count');
+        setInterval(() => {
+            count++;
+            counter.textContent = count;
+        }, 4500);
+    </script>
+</body>
+</html>
